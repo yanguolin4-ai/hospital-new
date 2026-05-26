@@ -162,6 +162,86 @@ const doctors = [
       sunday: '全天'
     },
     introduction: '急诊科青年骨干，擅长急性中毒、内科急症的快速诊断与处理。'
+  },
+  {
+    id: 9,
+    name: '李明',
+    gender: '男',
+    age: 38,
+    department: '内科',
+    title: '主治医师',
+    specialty: '内分泌科、糖尿病、甲状腺疾病',
+    phone: '13800000009',
+    schedule: {
+      monday: '全天',
+      tuesday: '上午',
+      wednesday: '休息',
+      thursday: '全天',
+      friday: '全天',
+      saturday: '休息',
+      sunday: '上午'
+    },
+    introduction: '内分泌科主治医师，擅长糖尿病规范化管理及甲状腺疾病诊治。'
+  },
+  {
+    id: 10,
+    name: '赵刚',
+    gender: '男',
+    age: 36,
+    department: '外科',
+    title: '主治医师',
+    specialty: '泌尿外科、前列腺疾病、结石',
+    phone: '13800000010',
+    schedule: {
+      monday: '休息',
+      tuesday: '全天',
+      wednesday: '全天',
+      thursday: '休息',
+      friday: '上午',
+      saturday: '全天',
+      sunday: '休息'
+    },
+    introduction: '泌尿外科骨干医师，熟练掌握输尿管镜、经尿道电切等微创手术。'
+  },
+  {
+    id: 11,
+    name: '陈静',
+    gender: '女',
+    age: 29,
+    department: '儿科',
+    title: '住院医师',
+    specialty: '新生儿科、早产儿管理',
+    phone: '13800000011',
+    schedule: {
+      monday: '全天',
+      tuesday: '全天',
+      wednesday: '全天',
+      thursday: '上午',
+      friday: '休息',
+      saturday: '休息',
+      sunday: '全天'
+    },
+    introduction: '儿科住院医师，专注于新生儿重症监护及早产儿营养管理。'
+  },
+  {
+    id: 12,
+    name: '王刚',
+    gender: '男',
+    age: 44,
+    department: '急诊科',
+    title: '副主任医师',
+    specialty: '创伤急救、多发伤、急诊外科',
+    phone: '13800000012',
+    schedule: {
+      monday: '全天',
+      tuesday: '休息',
+      wednesday: '全天',
+      thursday: '全天',
+      friday: '休息',
+      saturday: '全天',
+      sunday: '全天'
+    },
+    introduction: '急诊外科副主任，擅长严重创伤、多发伤的急诊救治与手术。'
   }
 ];
 

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册 - 医院数据资料查询系统</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="login-page">
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+    <div class="decoration decoration-3"></div>
+
+    <div class="login-card">
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <h1>注册新账号</h1>
+        <p>注册后可浏览系统数据（只读权限）</p>
+      </div>
+
+      <div class="error-message" id="errorAlert"></div>
+      <div class="success-message" id="successAlert" style="display:none;background:#F6FFED;color:#52C41A;padding:12px 16px;border-radius:8px;font-size:14px;margin-bottom:20px;"></div>
+
+      <form id="registerForm" onsubmit="return handleRegister(event)">
+        <div class="form-group">
+          <label for="username">用户名</label>
+          <div class="input-wrapper">
+            <input type="text" id="username" placeholder="3-20位字母或数字" required autofocus>
+            <i class="fas fa-user"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="real_name">姓名</label>
+          <div class="input-wrapper">
+            <input type="text" id="real_name" placeholder="请输入真实姓名" required>
+            <i class="fas fa-id-card"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="password">密码</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" placeholder="至少6位" required>
+            <i class="fas fa-lock"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">确认密码</label>
+          <div class="input-wrapper">
+            <input type="password" id="confirmPassword" placeholder="再次输入密码" required>
+            <i class="fas fa-check-circle"></i>
+          </div>
+        </div>
+        <button type="submit" class="login-btn" id="registerBtn">注 册</button>
+      </form>
+
+      <div style="text-align:center;margin-top:16px;">
+        <span style="color:#909399;font-size:14px;">已有账号？</span>
+        <a href="/login.html" style="color:#4A90D9;font-size:14px;text-decoration:none;">去登录</a>
+        <span style="color:#ddd;margin:0 12px;">|</span>
+        <a href="/home.html" style="color:#909399;font-size:14px;text-decoration:none;">返回首页</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function handleRegister(event) {
+      event.preventDefault();
+
+      const username = document.getElementById('username').value.trim();
+      const real_name = document.getElementById('real_name').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const confirmPassword = document.getElementById('confirmPassword').value.trim();
+      const errorAlert = document.getElementById('errorAlert');
+      const successAlert = document.getElementById('successAlert');
+      const registerBtn = document.getElementById('registerBtn');
+
+      errorAlert.classList.remove('show');
+      errorAlert.style.display = 'none';
+      successAlert.style.display = 'none';
+
+      if (!username || !real_name || !password || !confirmPassword) {
+        showError('请填写所有字段');
+        return false;
+      }
+
+      if (username.length < 3) {
+        showError('用户名至少3位');
+        return false;
+      }
+
+      if (password.length < 6) {
+        showError('密码至少6位');
+        return false;
+      }
+
+      if (password !== confirmPassword) {
+        showError('两次输入的密码不一致');
+        return false;
+      }
+
+      registerBtn.disabled = true;
+      registerBtn.textContent = '注册中...';
+
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, real_name })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.code === 200) {
+          successAlert.textContent = '注册成功！正在跳转到登录页面...';
+          successAlert.style.display = 'block';
+          setTimeout(() => {
+            window.location.href = '/login.html';
+          }, 1500);
+        } else {
+          showError(result.message || '注册失败');
+        }
+      } catch (error) {
+        showError('网络错误，请检查后端服务是否启动');
+      } finally {
+        registerBtn.disabled = false;
+        registerBtn.textContent = '注 册';
+      }
+
+      return false;
+    }
+
+    function showError(message) {
+      const errorAlert = document.getElementById('errorAlert');
+      errorAlert.textContent = message;
+      errorAlert.style.display = 'block';
+      errorAlert.classList.add('show');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        window.location.href = '/index.html';
+      }
+    });
+  </script>
+</body>
+</html>

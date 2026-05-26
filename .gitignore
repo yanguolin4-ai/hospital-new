@@ -1,0 +1,13 @@
+node_modules/
+.env
+uploads/*
+!uploads/.gitkeep
+*.log
+.DS_Store
+.idea/
+.vscode/
+coverage/
+.firecrawl/
+__tests__/
+improved_framework/
+.claude/

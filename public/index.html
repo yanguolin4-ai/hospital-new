@@ -4,334 +4,606 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>医院数据资料查询系统</title>
-  <!-- Bootstrap 5 CDN 样式 -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Chart.js CDN 数据可视化 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <style>
-    /* 顶部导航栏样式 */
-    .navbar-brand { font-weight: 600; }
-    /* 标签页内容区域 */
-    .tab-content { padding: 20px 0; }
-    /* 卡片统一样式 */
-    .card { border: none; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
-    /* 统计卡片 */
-    .stat-card {
-      text-align: center;
-      padding: 20px;
-      border-radius: 12px;
-      color: white;
-    }
-    .stat-card h2 { font-size: 2rem; margin: 0; }
-    .stat-card p { margin: 0; opacity: 0.9; }
-    /* 接口测试模块 */
-    .method-badge {
-      min-width: 70px;
-      text-align: center;
-    }
-    .response-area {
-      background: #1e1e1e;
-      color: #d4d4d4;
-      border-radius: 8px;
-      padding: 15px;
-      font-family: 'Consolas', monospace;
-      font-size: 13px;
-      max-height: 400px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-    /* 快捷按钮样式 */
-    .quick-btn {
-      font-size: 12px;
-      padding: 4px 10px;
-    }
-    /* 表格行悬停效果 */
-    .table-hover tbody tr:hover { cursor: pointer; }
-    /* 加载动画 */
-    .loading-spinner {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid #f3f3f3;
-      border-top: 3px solid #3498db;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-  </style>
 </head>
 <body>
-  <!-- 顶部导航栏 -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-      <a class="navbar-brand" href="#">🏥 医院数据资料查询系统</a>
-      <div class="d-flex align-items-center">
-        <span class="text-white me-3" id="userInfo">欢迎，管理员</span>
-        <button class="btn btn-outline-light btn-sm" onclick="handleLogout()">退出登录</button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- 主体内容 -->
-  <div class="container mt-3">
-    <!-- Bootstrap 标签页导航 -->
-    <ul class="nav nav-tabs" id="mainTabs">
-      <li class="nav-item">
-        <a class="nav-link active" data-bs-toggle="tab" href="#patients">患者查询</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" data-bs-toggle="tab" href="#doctors">医生查询</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" data-bs-toggle="tab" href="#stats">数据统计</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" data-bs-toggle="tab" href="#apiTest">接口测试</a>
-      </li>
-    </ul>
-
-    <div class="tab-content">
-      <!-- ========== 患者查询模块 ========== -->
-      <div class="tab-pane fade show active" id="patients">
-        <div class="card">
-          <div class="card-body">
-            <!-- 搜索表单 -->
-            <div class="row mb-3">
-              <div class="col-md-4">
-                <input type="text" class="form-control" id="patientSearch"
-                       placeholder="输入患者姓名搜索...">
-              </div>
-              <div class="col-md-3">
-                <select class="form-select" id="patientDeptFilter">
-                  <option value="">全部科室</option>
-                  <option value="内科">内科</option>
-                  <option value="外科">外科</option>
-                  <option value="儿科">儿科</option>
-                  <option value="妇科">妇科</option>
-                  <option value="急诊科">急诊科</option>
-                </select>
-              </div>
-              <div class="col-md-2">
-                <button class="btn btn-primary" onclick="searchPatients()">搜索</button>
-              </div>
-            </div>
-            <!-- 患者表格 -->
-            <div class="table-responsive">
-              <table class="table table-hover">
-                <thead class="table-light">
-                  <tr>
-                    <th>ID</th><th>姓名</th><th>性别</th><th>年龄</th>
-                    <th>科室</th><th>诊断</th><th>状态</th><th>操作</th>
-                  </tr>
-                </thead>
-                <tbody id="patientTableBody">
-                  <tr><td colspan="8" class="text-center text-muted">加载中...</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <!-- 分页 -->
-            <div class="d-flex justify-content-between align-items-center" id="patientPagination"></div>
-          </div>
+  <div class="app-layout">
+    <!-- ========== 侧边栏 ========== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="fas fa-hospital"></i>
         </div>
-
-        <!-- 患者详情卡片 -->
-        <div class="card mt-3 d-none" id="patientDetailCard">
-          <div class="card-header d-flex justify-content-between">
-            <h5 class="mb-0">患者详情</h5>
-            <button class="btn btn-sm btn-outline-secondary" onclick="hidePatientDetail()">关闭</button>
-          </div>
-          <div class="card-body" id="patientDetailBody"></div>
-        </div>
+        <span class="logo-text">医院数据查询系统</span>
       </div>
 
-      <!-- ========== 医生查询模块 ========== -->
-      <div class="tab-pane fade" id="doctors">
-        <div class="card">
-          <div class="card-body">
-            <!-- 科室筛选 -->
-            <div class="row mb-3">
-              <div class="col-md-3">
-                <select class="form-select" id="doctorDeptFilter">
-                  <option value="">全部科室</option>
-                  <option value="内科">内科</option>
-                  <option value="外科">外科</option>
-                  <option value="儿科">儿科</option>
-                  <option value="妇科">妇科</option>
-                  <option value="急诊科">急诊科</option>
-                </select>
-              </div>
-              <div class="col-md-2">
-                <button class="btn btn-primary" onclick="loadDoctors()">筛选</button>
-              </div>
-            </div>
-            <!-- 医生列表 -->
-            <div class="row" id="doctorList">
-              <div class="col-12 text-center text-muted">加载中...</div>
-            </div>
-          </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <a class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>系统首页</span>
+          </a>
         </div>
+        <div class="nav-section" data-role="all">
+          <div class="nav-section-title">数据管理</div>
+          <a class="nav-item" data-tab="patients" onclick="switchTab('patients')">
+            <i class="fas fa-bed"></i>
+            <span>患者查询</span>
+          </a>
+          <a class="nav-item" data-tab="doctors" onclick="switchTab('doctors')">
+            <i class="fas fa-user-md"></i>
+            <span>医生查询</span>
+          </a>
+          <a class="nav-item" data-tab="appointments" onclick="switchTab('appointments')" data-role="no-doctor">
+            <i class="fas fa-calendar-check"></i>
+            <span>预约挂号</span>
+          </a>
+          <a class="nav-item" data-tab="records" onclick="switchTab('records')" data-role="no-visitor">
+            <i class="fas fa-file-medical"></i>
+            <span>病历管理</span>
+          </a>
+        </div>
+        <div class="nav-section" data-role="all">
+          <div class="nav-section-title">数据分析</div>
+          <a class="nav-item" data-tab="stats" onclick="switchTab('stats')">
+            <i class="fas fa-chart-bar"></i>
+            <span>数据统计</span>
+          </a>
+        </div>
+        <div class="nav-section" data-role="no-visitor">
+          <div class="nav-section-title">开发工具</div>
+          <a class="nav-item" data-tab="apiTest" onclick="switchTab('apiTest')">
+            <i class="fas fa-code"></i>
+            <span>接口测试</span>
+          </a>
+        </div>
+      </nav>
 
-        <!-- 医生详情模态框 -->
-        <div class="modal fade" id="doctorModal" tabindex="-1">
-          <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h5 class="modal-title" id="doctorModalTitle">医生详情</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-              </div>
-              <div class="modal-body" id="doctorModalBody"></div>
-            </div>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatarText">A</div>
+          <div class="user-details">
+            <div class="user-name" id="userName">管理员</div>
+            <div class="user-role" id="userRole">admin</div>
           </div>
         </div>
+        <button class="logout-btn" onclick="handleLogout()">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>退出登录</span>
+        </button>
       </div>
+    </aside>
 
-      <!-- ========== 数据统计模块 ========== -->
-      <div class="tab-pane fade" id="stats">
-        <!-- 概览卡片 -->
-        <div class="row mb-4" id="statsOverview">
-          <div class="col-md-3 mb-2">
-            <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">
-              <h2 id="statTotalPatients">0</h2>
-              <p>患者总数</p>
+    <!-- ========== 主内容区 ========== -->
+    <main class="main-content">
+      <!-- 顶部导航栏 -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+          </button>
+          <h2 id="pageTitle">患者查询</h2>
+        </div>
+        <div class="header-right">
+          <span class="header-time" id="headerTime"></span>
+        </div>
+      </header>
+
+      <!-- 内容区域 -->
+      <div class="content-area">
+
+        <!-- ========== 首页 Dashboard ========== -->
+        <div class="tab-content active" id="tab-dashboard">
+          <!-- KPI 卡片 -->
+          <div class="stats-grid">
+            <div class="stat-card blue">
+              <div class="stat-icon"><i class="fas fa-bed"></i></div>
+              <div class="stat-info">
+                <div class="stat-value" id="dashTotalPatients">0</div>
+                <div class="stat-label">患者总数</div>
+              </div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-icon"><i class="fas fa-hospital"></i></div>
+              <div class="stat-info">
+                <div class="stat-value" id="dashInHospital">0</div>
+                <div class="stat-label">在院患者</div>
+              </div>
+            </div>
+            <div class="stat-card orange">
+              <div class="stat-icon"><i class="fas fa-user-md"></i></div>
+              <div class="stat-info">
+                <div class="stat-value" id="dashTotalDoctors">0</div>
+                <div class="stat-label">医生总数</div>
+              </div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon"><i class="fas fa-building"></i></div>
+              <div class="stat-info">
+                <div class="stat-value" id="dashTotalDepts">0</div>
+                <div class="stat-label">科室数量</div>
+              </div>
             </div>
           </div>
-          <div class="col-md-3 mb-2">
-            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
-              <h2 id="statInHospital">0</h2>
-              <p>在院患者</p>
+
+          <!-- 快捷入口 + 最近患者 -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+            <!-- 快捷入口 -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-th-large"></i> 快捷入口</div>
+              </div>
+              <div class="card-body">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" id="dashQuickLinks">
+                  <a href="#" onclick="switchTab('patients');return false;" style="text-align:center;padding:20px 12px;background:#E6F7FF;border-radius:12px;text-decoration:none;transition:all 0.2s;">
+                    <i class="fas fa-search" style="font-size:28px;color:#4A90D9;display:block;margin-bottom:8px;"></i>
+                    <span style="font-size:13px;color:#303133;font-weight:500;">患者查询</span>
+                  </a>
+                  <a href="#" onclick="switchTab('doctors');return false;" style="text-align:center;padding:20px 12px;background:#F6FFED;border-radius:12px;text-decoration:none;transition:all 0.2s;">
+                    <i class="fas fa-user-md" style="font-size:28px;color:#67C23A;display:block;margin-bottom:8px;"></i>
+                    <span style="font-size:13px;color:#303133;font-weight:500;">医生查询</span>
+                  </a>
+                  <a href="#" onclick="switchTab('stats');return false;" style="text-align:center;padding:20px 12px;background:#FFF7E6;border-radius:12px;text-decoration:none;transition:all 0.2s;">
+                    <i class="fas fa-chart-pie" style="font-size:28px;color:#E6A23C;display:block;margin-bottom:8px;"></i>
+                    <span style="font-size:13px;color:#303133;font-weight:500;">数据统计</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 最近入院患者 -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-clock"></i> 最近入院患者</div>
+                <a href="#" onclick="switchTab('patients');return false;" style="font-size:13px;color:#4A90D9;text-decoration:none;">查看全部</a>
+              </div>
+              <div class="card-body" style="padding:0;">
+                <div id="dashRecentPatients">
+                  <div style="text-align:center;padding:40px;color:#909399;">加载中...</div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="col-md-3 mb-2">
-            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
-              <h2 id="statTotalDoctors">0</h2>
-              <p>医生总数</p>
+
+          <!-- 科室概览 -->
+          <div class="card" style="margin-top:24px;">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-hospital"></i> 科室概览</div>
             </div>
-          </div>
-          <div class="col-md-3 mb-2">
-            <div class="stat-card" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">
-              <h2 id="statTotalDepts">0</h2>
-              <p>科室数量</p>
+            <div class="card-body">
+              <div id="dashDeptOverview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;">
+                <div style="text-align:center;padding:20px;color:#909399;">加载中...</div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- 图表区域 -->
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <div class="card">
-              <div class="card-header"><strong>各科室患者与医生数量对比</strong></div>
-              <div class="card-body">
-                <canvas id="deptBarChart" height="250"></canvas>
+        <!-- ========== 患者查询模块 ========== -->
+        <div class="tab-content" id="tab-patients">
+          <!-- 搜索与表格 -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fas fa-list"></i>
+                患者列表
+              </div>
+              <div class="form-inline">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="patientSearch" placeholder="搜索患者姓名...">
+                </div>
+                <div class="form-group">
+                  <select class="form-control" id="patientDeptFilter">
+                    <option value="">全部科室</option>
+                    <option value="内科">内科</option>
+                    <option value="外科">外科</option>
+                    <option value="儿科">儿科</option>
+                    <option value="妇科">妇科</option>
+                    <option value="急诊科">急诊科</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="searchPatients()">
+                  <i class="fas fa-search"></i> 搜索
+                </button>
+                <button class="btn btn-success btn-sm" onclick="exportPatients()">
+                  <i class="fas fa-download"></i> 导出
+                </button>
               </div>
             </div>
-          </div>
-          <div class="col-md-6 mb-3">
-            <div class="card">
-              <div class="card-header"><strong>患者状态分布</strong></div>
-              <div class="card-body">
-                <canvas id="statusPieChart" height="250"></canvas>
+            <div class="card-body">
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th><th>姓名</th><th>性别</th><th>年龄</th>
+                      <th>科室</th><th>诊断</th><th>状态</th><th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="patientTableBody">
+                    <tr><td colspan="8" class="text-center" style="color:var(--text-secondary);padding:40px;">加载中...</td></tr>
+                  </tbody>
+                </table>
               </div>
+              <div class="pagination" id="patientPagination"></div>
             </div>
           </div>
-          <div class="col-md-6 mb-3">
-            <div class="card">
-              <div class="card-header"><strong>患者年龄分布</strong></div>
-              <div class="card-body">
-                <canvas id="ageChart" height="250"></canvas>
+
+          <!-- 患者详情卡片 -->
+          <div class="card d-none" id="patientDetailCard">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-user"></i> 患者详情</div>
+              <button class="btn btn-outline btn-sm" onclick="hidePatientDetail()">
+                <i class="fas fa-times"></i> 关闭
+              </button>
+            </div>
+            <div class="card-body" id="patientDetailBody"></div>
+          </div>
+        </div>
+
+        <!-- ========== 医生查询模块 ========== -->
+        <div class="tab-content" id="tab-doctors">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-user-md"></i> 医生列表</div>
+              <div class="form-inline">
+                <div class="form-group">
+                  <select class="form-control" id="doctorDeptFilter">
+                    <option value="">全部科室</option>
+                    <option value="内科">内科</option>
+                    <option value="外科">外科</option>
+                    <option value="儿科">儿科</option>
+                    <option value="妇科">妇科</option>
+                    <option value="急诊科">急诊科</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="loadDoctors()">
+                  <i class="fas fa-filter"></i> 筛选
+                </button>
               </div>
             </div>
-          </div>
-          <div class="col-md-6 mb-3">
-            <div class="card">
-              <div class="card-header"><strong>性别比例</strong></div>
-              <div class="card-body">
-                <canvas id="genderChart" height="250"></canvas>
+            <div class="card-body">
+              <div class="doctors-grid" id="doctorList">
+                <div class="empty-state">
+                  <i class="fas fa-user-md"></i>
+                  <p>加载中...</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- ========== 接口测试模块 ========== -->
-      <div class="tab-pane fade" id="apiTest">
-        <div class="card">
-          <div class="card-body">
-            <!-- 快捷接口按钮 -->
-            <div class="mb-3">
-              <label class="form-label"><strong>快捷接口</strong></label>
-              <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/auth/me')">获取用户信息</button>
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/patients')">患者列表</button>
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/patients/1')">患者详情(ID=1)</button>
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/patients/search?name=王')">搜索患者(王)</button>
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/patients/search?department=内科')">科室搜索(内科)</button>
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/doctors')">医生列表</button>
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/doctors/1')">医生详情(ID=1)</button>
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/doctors?department=外科')">科室筛选(外科)</button>
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/stats/department')">科室统计</button>
-                <button class="btn btn-outline-primary quick-btn" onclick="fillApiTest('GET','/api/stats/overview')">整体概览</button>
-                <button class="btn btn-outline-success quick-btn" onclick="fillApiTest('POST','/api/auth/login','{\"username\":\"admin\",\"password\":\"123456\"}')">登录接口</button>
+        <!-- ========== 预约挂号模块 ========== -->
+        <div class="tab-content" id="tab-appointments">
+          <!-- 预约统计卡片 -->
+          <div class="stats-grid" id="appointmentStats" style="display:none;">
+            <div class="stat-card blue">
+              <div class="stat-icon"><i class="fas fa-calendar"></i></div>
+              <div class="stat-info">
+                <div class="stat-value" id="apptTotal">0</div>
+                <div class="stat-label">总预约数</div>
               </div>
             </div>
+            <div class="stat-card green">
+              <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+              <div class="stat-info">
+                <div class="stat-value" id="apptToday">0</div>
+                <div class="stat-label">今日预约</div>
+              </div>
+            </div>
+            <div class="stat-card orange">
+              <div class="stat-icon"><i class="fas fa-clock"></i></div>
+              <div class="stat-info">
+                <div class="stat-value" id="apptPending">0</div>
+                <div class="stat-label">待就诊</div>
+              </div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+              <div class="stat-info">
+                <div class="stat-value" id="apptDone">0</div>
+                <div class="stat-label">已就诊</div>
+              </div>
+            </div>
+          </div>
 
+          <!-- 新建预约表单 -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-plus-circle"></i> 新建预约</div>
+            </div>
+            <div class="card-body">
+              <form id="appointmentForm" onsubmit="return createAppointment(event)">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+                  <div class="form-group">
+                    <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">姓名 <span style="color:var(--danger);">*</span></label>
+                    <input type="text" class="form-control" id="apptName" placeholder="请输入姓名" required style="width:100%;">
+                  </div>
+                  <div class="form-group">
+                    <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">手机号 <span style="color:var(--danger);">*</span></label>
+                    <input type="tel" class="form-control" id="apptPhone" placeholder="请输入手机号" required style="width:100%;">
+                  </div>
+                  <div class="form-group">
+                    <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">身份证号</label>
+                    <input type="text" class="form-control" id="apptIdCard" placeholder="选填" style="width:100%;">
+                  </div>
+                  <div class="form-group">
+                    <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">性别 <span style="color:var(--danger);">*</span></label>
+                    <select class="form-control" id="apptGender" required style="width:100%;">
+                      <option value="">请选择</option>
+                      <option value="男">男</option>
+                      <option value="女">女</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">年龄 <span style="color:var(--danger);">*</span></label>
+                    <input type="number" class="form-control" id="apptAge" placeholder="请输入年龄" min="1" max="150" required style="width:100%;">
+                  </div>
+                  <div class="form-group">
+                    <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">科室 <span style="color:var(--danger);">*</span></label>
+                    <select class="form-control" id="apptDept" required onchange="loadDeptDoctors()" style="width:100%;">
+                      <option value="">请选择科室</option>
+                      <option value="内科">内科</option>
+                      <option value="外科">外科</option>
+                      <option value="儿科">儿科</option>
+                      <option value="妇科">妇科</option>
+                      <option value="急诊科">急诊科</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">医生 <span style="color:var(--danger);">*</span></label>
+                    <select class="form-control" id="apptDoctor" required style="width:100%;">
+                      <option value="">请先选择科室</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">预约日期 <span style="color:var(--danger);">*</span></label>
+                    <input type="date" class="form-control" id="apptDate" required style="width:100%;">
+                  </div>
+                  <div class="form-group">
+                    <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">时段 <span style="color:var(--danger);">*</span></label>
+                    <select class="form-control" id="apptTimeSlot" required style="width:100%;">
+                      <option value="上午">上午 (8:00-12:00)</option>
+                      <option value="下午">下午 (14:00-17:30)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                  <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">症状描述</label>
+                  <textarea class="form-control" id="apptSymptom" rows="3" placeholder="请简要描述您的症状（选填）" style="width:100%;resize:vertical;"></textarea>
+                </div>
+                <div style="margin-top:16px;">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check"></i> 提交预约
+                  </button>
+                  <button type="reset" class="btn btn-outline" style="margin-left:8px;">
+                    <i class="fas fa-undo"></i> 重置
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- 预约列表 -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-list"></i> 预约列表</div>
+              <div class="form-inline">
+                <div class="form-group">
+                  <select class="form-control" id="apptStatusFilter" onchange="loadAppointments()">
+                    <option value="">全部状态</option>
+                    <option value="待就诊">待就诊</option>
+                    <option value="已就诊">已就诊</option>
+                    <option value="已取消">已取消</option>
+                    <option value="爽约">爽约</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>预约号</th>
+                      <th>姓名</th>
+                      <th>科室</th>
+                      <th>医生</th>
+                      <th>预约日期</th>
+                      <th>时段</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="appointmentTableBody">
+                    <tr><td colspan="8" class="text-center" style="color:var(--text-secondary);padding:40px;">加载中...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination" id="appointmentPagination"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 数据统计模块 ========== -->
+        <div class="tab-content" id="tab-stats">
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-chart-bar"></i> 各科室患者与医生数量对比</div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="deptBarChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-chart-pie"></i> 患者状态分布</div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="statusPieChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-chart-bar"></i> 患者年龄分布</div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="ageChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-chart-pie"></i> 性别比例</div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="genderChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 病历管理模块 ========== -->
+        <div class="tab-content" id="tab-records">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-file-medical"></i> 病历管理</div>
+              <div class="form-inline">
+                <div class="form-group">
+                  <select class="form-control" id="recordPatientSelect" onchange="loadRecords()">
+                    <option value="">请选择患者...</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- 上传区域 -->
+              <div class="upload-area" onclick="document.getElementById('recordFileInput').click()">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p><strong>点击上传病历文件</strong></p>
+                <p class="hint">支持 PDF、JPG、PNG、DOC 格式，最大 10MB</p>
+                <input type="file" id="recordFileInput" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" style="display:none">
+              </div>
+              <div class="form-inline" style="margin-top:16px;">
+                <div class="form-group" style="flex:1;">
+                  <input type="text" class="form-control" id="recordDescription" placeholder="文件描述（选填）" style="width:100%;">
+                </div>
+                <button class="btn btn-primary" onclick="uploadRecord()">
+                  <i class="fas fa-upload"></i> 上传
+                </button>
+              </div>
+
+              <!-- 病历列表 -->
+              <div class="table-container" style="margin-top:24px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th><th>文件名</th><th>描述</th><th>大小</th>
+                      <th>上传时间</th><th>上传者</th><th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recordTableBody">
+                    <tr><td colspan="7" class="text-center" style="color:var(--text-secondary);padding:40px;">请选择患者查看病历</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 接口测试模块 ========== -->
+        <div class="tab-content" id="tab-apiTest">
+          <!-- 快捷接口按钮 -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-bolt"></i> 快捷接口</div>
+            </div>
+            <div class="card-body">
+              <div class="quick-actions">
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/auth/me')">获取用户信息</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/patients')">患者列表</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/patients/1')">患者详情</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/patients/search?name=王')">搜索患者(王)</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/patients/search?department=内科')">科室搜索(内科)</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/doctors')">医生列表</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/doctors/1')">医生详情</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/doctors?department=外科')">科室筛选(外科)</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/stats/department')">科室统计</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/stats/overview')">整体概览</button>
+                <button class="quick-btn" onclick="fillApiTest('POST','/api/auth/login','{\"username\":\"admin\",\"password\":\"123456\"}')">登录接口</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/patients/export')">导出CSV</button>
+                <button class="quick-btn" onclick="fillApiTest('GET','/api/patients/1/records')">病历列表</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="api-tester">
             <!-- 请求配置 -->
-            <div class="row mb-3">
-              <div class="col-md-2">
-                <select class="form-select" id="apiMethod">
-                  <option value="GET">GET</option>
-                  <option value="POST">POST</option>
-                  <option value="PUT">PUT</option>
-                  <option value="DELETE">DELETE</option>
-                </select>
-              </div>
-              <div class="col-md-7">
-                <input type="text" class="form-control" id="apiUrl" placeholder="输入接口路径，如 /api/patients">
-              </div>
-              <div class="col-md-3">
-                <button class="btn btn-primary w-100" onclick="sendApiRequest()" id="apiSendBtn">
-                  发送请求
+            <div class="api-request">
+              <div class="api-header">请求配置</div>
+              <div class="api-body">
+                <div class="api-method-selector">
+                  <button class="method-btn active" data-method="GET" onclick="selectMethod(this)">GET</button>
+                  <button class="method-btn" data-method="POST" onclick="selectMethod(this)">POST</button>
+                  <button class="method-btn" data-method="PUT" onclick="selectMethod(this)">PUT</button>
+                  <button class="method-btn" data-method="DELETE" onclick="selectMethod(this)">DELETE</button>
+                </div>
+                <input type="hidden" id="apiMethod" value="GET">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="apiUrl" placeholder="输入接口路径，如 /api/patients" style="width:100%;">
+                </div>
+                <div class="form-group">
+                  <label style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;display:block;">请求头</label>
+                  <textarea class="api-textarea" id="apiHeaders" rows="3"></textarea>
+                </div>
+                <div class="form-group" id="apiBodyGroup" style="display:none;">
+                  <label style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;display:block;">请求体</label>
+                  <textarea class="api-textarea" id="apiBody" rows="4" placeholder='{"key": "value"}'></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="sendApiRequest()" id="apiSendBtn" style="width:100%;">
+                  <i class="fas fa-paper-plane"></i> 发送请求
                 </button>
               </div>
             </div>
 
-            <!-- 请求头编辑 -->
-            <div class="mb-3">
-              <label class="form-label"><strong>请求头 (JSON格式)</strong></label>
-              <textarea class="form-control" id="apiHeaders" rows="4" style="font-family: Consolas, monospace; font-size: 13px;"></textarea>
-            </div>
-
-            <!-- 请求体编辑（仅POST/PUT显示） -->
-            <div class="mb-3" id="apiBodyGroup">
-              <label class="form-label"><strong>请求体 (JSON格式)</strong></label>
-              <textarea class="form-control" id="apiBody" rows="6"
-                        style="font-family: Consolas, monospace; font-size: 13px;"
-                        placeholder='{"key": "value"}'></textarea>
-            </div>
-
-            <!-- 响应结果展示 -->
-            <div class="mb-3">
-              <label class="form-label"><strong>响应结果</strong></label>
-              <div class="d-flex gap-3 mb-2">
-                <span class="badge bg-secondary" id="apiStatusCode">状态码: -</span>
-                <span class="badge bg-info" id="apiTime">耗时: -</span>
+            <!-- 响应结果 -->
+            <div class="api-response">
+              <div class="api-header">响应结果</div>
+              <div class="api-body">
+                <div style="margin-bottom:16px;">
+                  <span class="response-status" id="apiStatusCode">状态码: -</span>
+                  <span class="response-time" id="apiTime">耗时: -</span>
+                </div>
+                <pre class="api-textarea" id="apiResponse" style="min-height:300px;cursor:default;background:#1e1e1e;color:#d4d4d4;">// 点击"发送请求"查看响应结果</pre>
               </div>
-              <div class="response-area" id="apiResponse">// 点击"发送请求"查看响应结果</div>
             </div>
           </div>
         </div>
+
       </div>
+    </main>
+  </div>
+
+  <!-- 医生详情模态框 -->
+  <div class="modal-overlay" id="doctorModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="doctorModalTitle">医生详情</h3>
+        <button class="modal-close" onclick="closeDoctorModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" id="doctorModalBody"></div>
     </div>
   </div>
 
-  <!-- Bootstrap JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- 引入前端接口封装模块 -->
   <script src="js/api.js"></script>
-  <!-- 引入前端业务逻辑代码 -->
   <script src="js/app.js"></script>
 </body>
 </html>
